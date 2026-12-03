@@ -1,31 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Evolver } from "@/components/taco-bell/Evolver";
+import { TacoLab } from "@/components/taco-bell/TacoLab";
 
 export const metadata: Metadata = {
-  title: "Taco Bell menu evolver",
-  description: "Pick a real Taco Bell menu item and watch a MAP-Elites search evolve new ones in your browser, judged on menu rules, coherence and novelty.",
+  title: "Build your next Taco Bell order",
+  description: "Lock in what you love, ban what you don't, and get a brand-new Taco Bell item with the cheapest way to order it off the real menu.",
 };
 
 export default function TacoBellPage() {
   return (
-    <article className="frame pt-10 pb-16 sm:pt-14">
-      <header className="mb-8 max-w-[70ch]">
-        <Link href="/explorations#taco-bell" className="text-muted underline-offset-4 hover:text-ink hover:underline">
+    <article className="frame pt-8 pb-16 sm:pt-12">
+      <header className="mb-8 sm:mb-10">
+        <Link href="/explorations#taco-bell" className="font-sans text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
           ← Explorations
         </Link>
-        <h1 className="mt-6 text-[clamp(2.5rem,1.6rem+4vw,5rem)] leading-[0.95] tracking-[-0.03em]">Menu evolver</h1>
-        <p className="mt-4 text-lg">
-          Pick your favorite Taco Bell item, press Run, and watch a search evolve new menu items from it. It keeps the best item it finds for every combination of protein, casing and flavor.
-        </p>
-        <p className="mt-2 text-muted">
-          A class project built on Wiggins&apos; Creative Systems Framework. The scores come from hand-written rules and 22 reference menu items, not from anyone tasting anything.
+        <h1 className="tb tb-title mt-5 text-[clamp(2.9rem,1.5rem+7vw,6.5rem)]">
+          Build your next <span className="tb-mark">order.</span>
+        </h1>
+        <p className="mt-4 max-w-[46ch] text-lg sm:text-xl">
+          Lock in what you love and ban what you don&apos;t. The kitchen invents something new, then finds the cheapest way to order it off the real menu.
         </p>
       </header>
-      <Evolver />
-      <p className="mt-10 max-w-[70ch] font-sans text-xs text-muted">
-        Everything runs in your browser. The drawings are generated from each item&apos;s ingredients. Taco Bell and its menu names belong to Taco Bell; this is a student project with no affiliation.
-      </p>
+      <TacoLab />
     </article>
   );
 }

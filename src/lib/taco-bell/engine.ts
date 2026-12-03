@@ -1,79 +1,14 @@
 /*
- * MAP-Elites over Taco Bell ingredient sets, ported from the class project's Python (the v2 archive).
+ * MAP-Elites over Taco Bell ingredient sets, grown from the class project's Python.
  * Wiggins' terms: R is `valid`, T is `mutate` plus the archive, E is `evaluate`.
- * Pure TypeScript with a seeded RNG, so a run is the same every time for the same start and seed.
+ * The diner's rules (locked and banned ingredients, diets) live inside R and T, so the search never keeps an item
+ * that breaks them. Pure TypeScript with a seeded RNG: the same start, rules and seed give the same run.
  */
-export type Category = "vessel" | "protein" | "cheese" | "cheese_sauce" | "sauce" | "top";
-
-// v2 ingredient list: the packet sauces are gone and sour cream counts as a sauce.
-export const ING: Record<string, Category> = {
-  "crunchy taco shell": "vessel",
-  "soft flour tortilla": "vessel",
-  "chalupa shell": "vessel",
-  "gordita flatbread": "vessel",
-  "tostada shell": "vessel",
-  "Doritos Locos shell": "vessel",
-  "large flour tortilla": "vessel",
-  "tortilla chips": "vessel",
-  "seasoned beef": "protein",
-  "grilled chicken": "protein",
-  steak: "protein",
-  "crispy chicken strip": "protein",
-  "cheddar cheese": "cheese",
-  "three-cheese blend": "cheese",
-  "nacho cheese sauce": "cheese_sauce",
-  "queso blanco": "cheese_sauce",
-  "red sauce": "sauce",
-  "creamy jalapeño sauce": "sauce",
-  "creamy chipotle sauce": "sauce",
-  "avocado ranch": "sauce",
-  "spicy ranch": "sauce",
-  lettuce: "top",
-  "diced tomatoes": "top",
-  "diced onions": "top",
-  jalapeños: "top",
-  guacamole: "top",
-  "reduced-fat sour cream": "sauce",
-  "seasoned rice": "top",
-  "fiesta strips": "top",
-  "potato bites": "top",
-  "black beans": "top",
-  "refried beans": "top",
-  "purple cabbage": "top",
-  "pico de gallo": "top",
-  "Flamin' Hot Fritos": "top",
-};
-export const NAMES = Object.keys(ING);
-
-export const MENU: Record<string, string[]> = {
-  "Crunchy Taco": ["crunchy taco shell", "seasoned beef", "lettuce", "cheddar cheese"],
-  "Soft Taco": ["soft flour tortilla", "seasoned beef", "lettuce", "cheddar cheese"],
-  "Chalupa Supreme": ["chalupa shell", "seasoned beef", "reduced-fat sour cream", "lettuce", "three-cheese blend", "diced tomatoes"],
-  "Bean Burrito": ["large flour tortilla", "refried beans", "cheddar cheese", "red sauce", "diced onions"],
-  "Chicken Quesadilla": ["large flour tortilla", "grilled chicken", "three-cheese blend", "creamy jalapeño sauce"],
-  "Doritos Locos Taco": ["Doritos Locos shell", "seasoned beef", "lettuce", "cheddar cheese"],
-  "Gordita Crunch": ["gordita flatbread", "crunchy taco shell", "seasoned beef", "spicy ranch", "lettuce", "cheddar cheese", "three-cheese blend"],
-  "Mexican Pizza": ["tostada shell", "refried beans", "seasoned beef", "red sauce", "three-cheese blend", "diced tomatoes"],
-  "Nachos BellGrande": ["tortilla chips", "nacho cheese sauce", "seasoned beef", "refried beans", "diced tomatoes", "reduced-fat sour cream"],
-  "Cheesy Gordita Crunch": ["gordita flatbread", "crunchy taco shell", "seasoned beef", "spicy ranch", "lettuce", "cheddar cheese", "three-cheese blend"],
-  "Cheesy Bean & Rice Burrito": ["large flour tortilla", "refried beans", "seasoned rice", "nacho cheese sauce", "creamy jalapeño sauce"],
-  "Beefy 5-Layer Burrito": ["large flour tortilla", "seasoned beef", "refried beans", "nacho cheese sauce", "cheddar cheese", "reduced-fat sour cream"],
-  "Black Bean Crunchwrap": ["large flour tortilla", "tostada shell", "black beans", "nacho cheese sauce", "reduced-fat sour cream", "lettuce", "diced tomatoes"],
-  "Crunchwrap Supreme": ["large flour tortilla", "tostada shell", "seasoned beef", "nacho cheese sauce", "reduced-fat sour cream", "lettuce", "diced tomatoes"],
-  "Cantina Chicken Bowl": ["grilled chicken", "seasoned rice", "black beans", "guacamole", "pico de gallo", "purple cabbage", "avocado ranch", "lettuce"],
-  "Steak Quesadilla": ["large flour tortilla", "steak", "three-cheese blend", "creamy jalapeño sauce"],
-  "Spicy Potato Soft Taco": ["soft flour tortilla", "potato bites", "creamy chipotle sauce", "lettuce", "cheddar cheese"],
-  "Cheesy Fiesta Potatoes": ["potato bites", "nacho cheese sauce", "reduced-fat sour cream"],
-  "Chicken Chipotle Melt": ["soft flour tortilla", "grilled chicken", "creamy chipotle sauce", "three-cheese blend"],
-  "Grilled Cheese Burrito": ["large flour tortilla", "seasoned beef", "seasoned rice", "fiesta strips", "nacho cheese sauce", "reduced-fat sour cream", "creamy chipotle sauce", "three-cheese blend"],
-  "Nacho Fries-style Chips & Cheese": ["tortilla chips", "nacho cheese sauce"],
-  "Chalupa (Chicken)": ["chalupa shell", "grilled chicken", "reduced-fat sour cream", "lettuce", "three-cheese blend", "diced tomatoes"],
-};
-export const MENU_NAMES = Object.keys(MENU);
+import { INGREDIENTS, MENU, MENU_NAMES, NAMES, type Category } from "./data";
 
 // Behaviour descriptors: the three axes of the archive.
 export const PROTS = ["Beef", "Chicken", "Steak", "Crispy chicken", "No meat"] as const;
-export const CASES = ["Flatbread", "Chalupa shell", "Soft taco", "Burrito", "Crunchy taco", "Tostada", "Chips", "Bowl"] as const;
+export const CASES = ["Crunchy taco", "Soft taco", "Chalupa shell", "Flatbread", "Burrito", "Tostada", "Chips", "Bowl"] as const;
 export const FLAVS = ["Spicy", "Smoky", "Creamy", "Cheesy", "Mixed", "No sauce"] as const;
 export const TOTAL_CELLS = PROTS.length * CASES.length * FLAVS.length;
 export const PASS = 0.75;
@@ -101,9 +36,83 @@ const FL: Record<string, string> = {
   "queso blanco": "Cheesy",
 };
 
+const isVessel = (n: string) => INGREDIENTS[n].cat === "vessel";
+const vesselKey = (s: string[]) => s.filter(isVessel).sort().join("+");
+/** The shell combinations a real menu item uses. The counter can't swap a shell, so only these can be ordered. */
+const SHELL_SETS: string[][] = [...new Map(MENU_NAMES.map((k) => [vesselKey(MENU[k].ing), MENU[k].ing.filter(isVessel)])).values()];
+const SHELL_KEYS = new Set(SHELL_SETS.map(vesselKey));
+
+/* ---------- The diner's rules ---------- */
+
+export type Rules = { locked: string[]; banned: string[]; glutenFree: boolean; dairyFree: boolean; vegetarian: boolean };
+export const NO_RULES: Rules = { locked: [], banned: [], glutenFree: false, dairyFree: false, vegetarian: false };
+
+/** Why an ingredient is off the table under these rules, or null if it is allowed. */
+export function blockedBy(n: string, r: Rules): "banned" | "gluten" | "dairy" | "meat" | null {
+  const g = INGREDIENTS[n];
+  if (r.glutenFree && g.gluten) return "gluten";
+  if (r.dairyFree && g.dairy) return "dairy";
+  if (r.vegetarian && g.meat) return "meat";
+  return r.banned.includes(n) ? "banned" : null;
+}
+
+/** The shell combinations still open: none blocked, and every locked shell present. */
+export function openShellSets(r: Rules): string[][] {
+  const lockedShells = r.locked.filter(isVessel);
+  return SHELL_SETS.filter((set) => set.every((v) => !blockedBy(v, r)) && lockedShells.every((v) => set.includes(v)));
+}
+
+/** Null when the rules can be met, otherwise a sentence saying what clashes. */
+export function conflict(r: Rules): string | null {
+  const bad = r.locked.find((n) => blockedBy(n, r));
+  if (bad) return `${INGREDIENTS[bad].short} is locked in, but your other choices rule it out.`;
+  if (r.locked.filter((n) => n in PROT).length > 1) return "Pick one meat to lock in. Two is a lot, even here.";
+  if (openShellSets(r).length === 0) return "No shell on the menu fits those choices. Unlock or un-ban a shell.";
+  return null;
+}
+
+/**
+ * Cycle one ingredient: free, then locked, then banned, then free again. Locking a meat lets go of any other
+ * locked meat, and locking a shell lets go of locked shells that no menu item pairs with it.
+ */
+export function cycle(r: Rules, n: string): Rules {
+  const locked = r.locked.filter((x) => x !== n);
+  const banned = r.banned.filter((x) => x !== n);
+  if (r.banned.includes(n)) return { ...r, locked, banned };
+  if (r.locked.includes(n)) return { ...r, locked, banned: [...banned, n] };
+  let next = [...locked, n];
+  if (n in PROT) next = next.filter((x) => x === n || !(x in PROT));
+  if (isVessel(n)) next = next.filter((x) => x === n || !isVessel(x) || SHELL_SETS.some((set) => set.includes(n) && set.includes(x)));
+  return { ...r, locked: next, banned };
+}
+
+/** Turn a diet on or off. Turning one on lets go of locks it rules out. */
+export function setDiet(r: Rules, diet: "glutenFree" | "dairyFree" | "vegetarian", on: boolean): Rules {
+  const next = { ...r, [diet]: on };
+  return { ...next, locked: next.locked.filter((n) => !blockedBy(n, next)) };
+}
+
+/** An upper bound on the cells the rules leave reachable, for the "x of y" count. */
+export function reachableCells(r: Rules): Set<string> {
+  const lockedProt = r.locked.find((n) => n in PROT);
+  const prots = lockedProt ? [PROT[lockedProt]] : [...Object.keys(PROT).filter((n) => !blockedBy(n, r)).map((n) => PROT[n]), "No meat"];
+  const cases = new Set(openShellSets(r).map((set) => CASE.find(([v]) => set.includes(v))?.[1] ?? "Bowl"));
+  const lockedFl = new Set(r.locked.filter((n) => n in FL).map((n) => FL[n]));
+  const openFl = new Set(Object.keys(FL).filter((n) => !blockedBy(n, r)).map((n) => FL[n]));
+  let flavs: string[];
+  if (lockedFl.size > 1) flavs = ["Mixed"];
+  else if (lockedFl.size === 1) flavs = [[...lockedFl][0], ...(openFl.size > 1 ? ["Mixed"] : [])];
+  else flavs = [...openFl, ...(openFl.size > 1 ? ["Mixed"] : []), "No sauce"];
+  const out = new Set<string>();
+  for (const p of prots) for (const c of cases) for (const f of flavs) out.add(`${p}|${c}|${f}`);
+  return out;
+}
+
+/* ---------- Scoring ---------- */
+
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const PAIRS = new Set<string>();
-for (const v of Object.values(MENU)) for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) PAIRS.add(pairKey(v[i], v[j]));
+for (const m of Object.values(MENU)) for (let i = 0; i < m.ing.length; i++) for (let j = i + 1; j < m.ing.length; j++) PAIRS.add(pairKey(m.ing[i], m.ing[j]));
 
 /** Share of ingredient pairs that appear together in some real menu item. */
 export function coherence(s: string[]): number {
@@ -117,26 +126,27 @@ export function coherence(s: string[]): number {
   return n ? hit / n : 1;
 }
 
-/** Cosine similarity between two ingredient sets, and the closest real menu item. */
-export function nearest(s: string[]): { name: string; sim: number } {
-  let name = MENU_NAMES[0];
-  let sim = -1;
+/** Cosine similarity to the closest real menu item. Only used for the novelty score. */
+export function nearestSim(s: string[]): number {
+  let sim = 0;
   for (const k of MENU_NAMES) {
-    const m = MENU[k];
+    const m = MENU[k].ing;
     let shared = 0;
     for (const x of s) if (m.includes(x)) shared++;
-    const c = shared / Math.sqrt(s.length * m.length);
-    if (c > sim) {
-      sim = c;
-      name = k;
-    }
+    sim = Math.max(sim, shared / Math.sqrt(s.length * m.length));
   }
-  return { name, sim };
+  return sim;
 }
 
-/** R: only known ingredients, at least one, no duplicates. */
-export function valid(s: string[]): boolean {
-  return s.length > 0 && s.every((n) => n in ING) && new Set(s).size === s.length;
+/** R: known ingredients, no duplicates, a shell combination you can order, nothing blocked, every lock present. */
+export function valid(s: string[], r: Rules = NO_RULES): boolean {
+  return (
+    s.length > 0 &&
+    s.every((n) => n in INGREDIENTS && !blockedBy(n, r)) &&
+    new Set(s).size === s.length &&
+    SHELL_KEYS.has(vesselKey(s)) &&
+    r.locked.every((n) => s.includes(n))
+  );
 }
 
 export function describe(s: string[]): { prot: string; casing: string; flavor: string } | null {
@@ -149,28 +159,21 @@ export function describe(s: string[]): { prot: string; casing: string; flavor: s
 }
 
 /** The hand-written rules: each broken rule takes a fixed amount off a score that starts at 1. */
-export function penalties(s: string[], bowl: boolean): [string, number][] {
-  const count = (c: Category) => s.reduce((n, x) => n + (ING[x] === c ? 1 : 0), 0);
+export function penalties(s: string[]): number {
+  const count = (c: Category) => s.reduce((n, x) => n + (INGREDIENTS[x].cat === c ? 1 : 0), 0);
   const sauces = count("sauce") + count("cheese_sauce");
   const cheeses = count("cheese") + count("cheese_sauce");
   const prot = count("protein");
-  const ves = count("vessel");
-  const pens: [string, number][] = [];
-  if (sauces > 2) pens.push(["more than 2 sauces", 0.25 * (sauces - 2)]);
-  if (cheeses > 1) pens.push(["mixed cheeses", 0.25 * (cheeses - 1)]);
-  if (prot > 1) pens.push(["multiple proteins", 0.3 * (prot - 1)]);
-  if (s.length > 10) pens.push(["more than 10 ingredients", 0.1 * (s.length - 10)]);
-  // A bowl is its own cell in the archive, so it isn't punished for having no casing.
-  if (ves === 0 && !bowl) pens.push(["no shell, tortilla or chips", 0.4]);
-  if (ves > 2) pens.push(["3 or more casings", 0.3 * (ves - 2)]);
+  let pen = 0;
+  if (sauces > 2) pen += 0.25 * (sauces - 2);
+  if (cheeses > 1) pen += 0.25 * (cheeses - 1);
+  if (prot > 1) pen += 0.3 * (prot - 1);
+  if (s.length > 10) pen += 0.1 * (s.length - 10);
   const fill = prot + (s.includes("refried beans") ? 1 : 0) + (s.includes("black beans") ? 1 : 0) + (s.includes("potato bites") ? 1 : 0);
-  if (fill === 0) pens.push(["no filling (protein, beans or potato)", 0.4]);
-  if (s.length < 3) pens.push(["fewer than 3 ingredients", 0.2]);
-  return pens;
+  if (fill === 0) pen += 0.4;
+  if (s.length < 3) pen += 0.2;
+  return pen;
 }
-
-/** One step back towards the starting item: what changed, and what it changed from. */
-export type Step = { delta: string; parent: Step | null; depth: number };
 
 export type Elite = {
   key: string;
@@ -180,26 +183,25 @@ export type Elite = {
   flavor: string;
   good: number;
   novelty: number;
-  coh: number;
+  /** 0 to 1: how full it is. Five fillings or more counts as fully loaded. */
+  loaded: number;
   fit: number;
-  nearest: string;
-  sim: number;
-  pens: string[];
-  step: Step;
-  foundAt: number;
+  /** How many one-ingredient changes separate it from the starting item. */
+  depth: number;
 };
 
-/** E: rules x coherence gives "good"; an item must pass on good before novelty counts. */
-export function evaluate(s: string[], step: Step, foundAt: number): Elite | null {
+/**
+ * E: rules x coherence gives "good". An item must pass on good before anything else counts; past that, half the
+ * score is still good, and the rest rewards being unlike the real menu and being properly filled.
+ */
+export function evaluate(s: string[], depth: number): Elite | null {
   const d = describe(s);
   if (!d) return null;
-  const pens = penalties(s, d.casing === "Bowl");
-  const coh = coherence(s);
-  const good = Math.max(0, 1 - pens.reduce((t, p) => t + p[1], 0)) * (0.4 + 0.6 * coh);
-  const nb = nearest(s);
-  const novelty = 1 - nb.sim;
-  const fit = good >= PASS ? 0.5 * good + 0.5 * novelty : 0.25 * good;
-  return { key: `${d.prot}|${d.casing}|${d.flavor}`, ing: s, ...d, good, novelty, coh, fit, nearest: nb.name, sim: nb.sim, pens: pens.map((p) => p[0]), step, foundAt };
+  const good = Math.max(0, 1 - penalties(s)) * (0.4 + 0.6 * coherence(s));
+  const novelty = 1 - nearestSim(s);
+  const loaded = Math.min(1, s.filter((n) => !isVessel(n)).length / 5);
+  const fit = good >= PASS ? 0.5 * good + 0.3 * novelty + 0.2 * loaded : 0.25 * good;
+  return { key: `${d.prot}|${d.casing}|${d.flavor}`, ing: s, ...d, good, novelty, loaded, fit, depth };
 }
 
 /** mulberry32: a small seeded generator, enough for a reproducible demo. */
@@ -214,62 +216,84 @@ export function makeRng(seed: number): () => number {
   };
 }
 
-/** T: swap one ingredient, add one, or remove one. */
-export function mutate(s: string[], rng: () => number): { ing: string[]; delta: string } {
-  const pick = <T,>(a: T[]) => a[Math.floor(rng() * a.length)];
+export function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+export type Run = {
+  rules: Rules;
+  iter: number;
+  grid: Map<string, Elite>;
+  order: string[];
+  rng: () => number;
+  /** What T may draw from. */
+  shells: string[][];
+  fillings: string[];
+};
+
+const pick = <T,>(a: T[], rng: () => number) => a[Math.floor(rng() * a.length)];
+
+/** T: change the shell for another one you can order, or swap, add or remove one filling. Locks are never removed. */
+export function mutate(s: string[], run: Run): string[] {
+  const { rng, rules } = run;
+  if (rng() < 0.12 && run.shells.length > 1) return [...pick(run.shells, rng), ...s.filter((n) => !isVessel(n))];
   const out = [...s];
-  const op = pick(["swap", "add", "remove"]);
-  if (op === "remove" && out.length > 1) {
-    const r = pick(out);
-    out.splice(out.indexOf(r), 1);
-    return { ing: out, delta: `−${r}` };
+  const loose = out.filter((n) => !isVessel(n) && !rules.locked.includes(n));
+  const fresh = run.fillings.filter((n) => !out.includes(n));
+  const op = pick(["swap", "add", "remove"], rng);
+  if (op !== "add" && loose.length === 0) return out;
+  if (op === "remove") {
+    out.splice(out.indexOf(pick(loose, rng)), 1);
+    return out;
   }
-  const fresh = pick(NAMES.filter((n) => !out.includes(n)));
-  if (op === "swap") {
-    const i = Math.floor(rng() * out.length);
-    const delta = `${out[i]}→${fresh}`;
-    out[i] = fresh;
-    return { ing: out, delta };
-  }
-  out.push(fresh);
-  return { ing: out, delta: `+${fresh}` };
+  if (fresh.length === 0) return out;
+  if (op === "swap") out[out.indexOf(pick(loose, rng))] = pick(fresh, rng);
+  else out.push(pick(fresh, rng));
+  return out;
 }
 
-export type Run = { start: string; seed: number; iter: number; grid: Map<string, Elite>; order: string[]; rng: () => number };
-
-/** A new archive holding only the chosen menu item. */
-export function createRun(start: string, seed: number): Run {
-  const root = evaluate([...MENU[start]], { delta: start, parent: null, depth: 0 }, 0)!;
-  return { start, seed, iter: 0, grid: new Map([[root.key, root]]), order: [root.key], rng: makeRng(seed) };
+/**
+ * A new archive seeded with the chosen menu item, bent to fit the rules: blocked ingredients come out, locked ones
+ * go in (a locked meat replaces the item's own), and a shell that is no longer allowed is replaced.
+ * Call `conflict(rules)` first; this throws if the rules can't be met.
+ */
+export function createRun(start: string, rules: Rules, seed: number): Run {
+  const shells = openShellSets(rules);
+  if (conflict(rules) || shells.length === 0) throw new Error("rules can't be met");
+  const rng = makeRng(seed);
+  const lockedMeat = rules.locked.some((n) => n in PROT);
+  let s = MENU[start].ing.filter((n) => !blockedBy(n, rules) && !(lockedMeat && n in PROT));
+  for (const n of rules.locked) if (!s.includes(n)) s.push(n);
+  if (!shells.some((set) => vesselKey(set) === vesselKey(s))) {
+    const keep = shells.find((set) => set.some((v) => MENU[start].ing.includes(v))) ?? pick(shells, rng);
+    s = [...keep, ...s.filter((n) => !isVessel(n))];
+  }
+  const run: Run = { rules, iter: 0, grid: new Map(), order: [], rng, shells, fillings: NAMES.filter((n) => !isVessel(n) && !blockedBy(n, rules)) };
+  // No menu item has two meats and a locked meat replaced the item's own, so the start always has a cell.
+  const root = evaluate(s, 0)!;
+  run.grid.set(root.key, root);
+  run.order.push(root.key);
+  return run;
 }
 
-/** Run n iterations: pick a random elite, mutate it, and keep the child if it beats its cell. */
-export function advance(run: Run, n: number): void {
+/** Run n iterations: pick a random elite, mutate it, and keep the child if it beats its cell. Returns new cells. */
+export function advance(run: Run, n: number): string[] {
+  const fresh: string[] = [];
   for (let i = 0; i < n; i++) {
     run.iter++;
     const parent = run.grid.get(run.order[Math.floor(run.rng() * run.order.length)])!;
-    const { ing, delta } = mutate(parent.ing, run.rng);
-    if (!valid(ing)) continue;
-    const child = evaluate(ing, { delta, parent: parent.step, depth: parent.step.depth + 1 }, run.iter);
+    const ing = mutate(parent.ing, run);
+    if (!valid(ing, run.rules)) continue;
+    const child = evaluate(ing, parent.depth + 1);
     if (!child) continue;
     const held = run.grid.get(child.key);
-    if (!held) run.order.push(child.key);
+    if (!held) {
+      run.order.push(child.key);
+      fresh.push(child.key);
+    }
     if (!held || child.fit > held.fit) run.grid.set(child.key, child);
   }
-}
-
-export function lineage(e: Elite): string[] {
-  const out: string[] = [];
-  for (let s: Step | null = e.step; s; s = s.parent) out.push(s.delta);
-  return out.reverse();
-}
-
-export const qdScore = (elites: Elite[]) => elites.reduce((t, e) => t + e.fit, 0);
-
-/** The most novel items that still pass, leaving out one- and two-ingredient oddities. */
-export function topNovel(elites: Elite[], n = 3): Elite[] {
-  return elites
-    .filter((e) => e.good >= PASS && e.ing.length >= 3)
-    .sort((a, b) => b.novelty - a.novelty || b.fit - a.fit)
-    .slice(0, n);
+  return fresh;
 }

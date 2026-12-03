@@ -1,0 +1,241 @@
+/* The Taco Bell demo's own look: a loud late-night counter. Colours are its own (no purple, no bell). */
+.tb {
+  --tb-card: #fffaf0;
+  --tb-line: #1c1a17;
+  --tb-hot: #ff5a36;
+  --tb-hot-ink: #1c1a17;
+  --tb-sun: #ffc93c;
+  --tb-mint: #19b89c;
+  --tb-soft: #f1e8d4;
+  --tb-stage-a: #ffe08a;
+  --tb-stage-b: #ffd166;
+  --tb-tile: #e6dcc6;
+  --tb-paper: #fffdf6;
+  --tb-paper-ink: #1c1a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tb {
+    --tb-card: #201e1a;
+    --tb-line: #f1ece2;
+    --tb-soft: #2d2a25;
+    --tb-stage-a: #24364f;
+    --tb-stage-b: #1d2d43;
+    --tb-tile: #34302a;
+  }
+}
+:root[data-theme="dark"] .tb {
+  --tb-card: #201e1a;
+  --tb-line: #f1ece2;
+  --tb-soft: #2d2a25;
+  --tb-stage-a: #24364f;
+  --tb-stage-b: #1d2d43;
+  --tb-tile: #34302a;
+}
+
+.tb-card {
+  background: var(--tb-card);
+  border: 2px solid var(--tb-line);
+  border-radius: 22px;
+  box-shadow: 5px 5px 0 var(--tb-line);
+}
+.tb-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+}
+.tb-h {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.tb-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.tb-mark {
+  background: var(--tb-sun);
+  color: #1c1a17;
+  padding: 0 0.18em;
+  border-radius: 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--tb-line);
+  border-radius: 999px;
+  background: var(--tb-hot);
+  color: var(--tb-hot-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 4px 4px 0 var(--tb-line);
+  transition: transform 120ms, box-shadow 120ms;
+}
+.tb-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--tb-line); }
+.tb-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tb-line); }
+.tb-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.tb-btn-quiet { background: var(--tb-card); color: var(--ink); box-shadow: 3px 3px 0 var(--tb-line); }
+
+.tb-field {
+  width: 100%;
+  border: 2px solid var(--tb-line);
+  border-radius: 14px;
+  background: var(--tb-card);
+  color: var(--ink);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Ingredient chips: free, locked in, or banned. */
+.tb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 2px solid color-mix(in srgb, var(--tb-line) 28%, transparent);
+  border-radius: 999px;
+  background: var(--tb-card);
+  padding: 0.28rem 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: transform 100ms, background-color 120ms, border-color 120ms;
+}
+.tb-chip:hover:not(:disabled) { border-color: var(--tb-line); transform: translateY(-1px); }
+.tb-chip[data-state="locked"] { background: var(--tb-mint); border-color: var(--tb-line); color: #10201c; }
+.tb-chip[data-state="banned"] { background: color-mix(in srgb, var(--tb-hot) 22%, var(--tb-card)); border-color: var(--tb-hot); text-decoration: line-through; text-decoration-thickness: 2px; }
+.tb-chip[data-state="diet"] { border-style: dashed; opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
+.tb-chip:disabled { cursor: not-allowed; }
+
+.tb-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid var(--tb-line);
+  border-radius: 999px;
+  background: var(--tb-card);
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.tb-switch i {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 2px solid var(--tb-line);
+  background: var(--tb-card);
+  transition: background-color 120ms;
+}
+.tb-switch[aria-pressed="true"] { background: var(--tb-sun); color: #1c1a17; border-color: #1c1a17; }
+.tb-switch[aria-pressed="true"] i { background: #1c1a17; border-color: #1c1a17; box-shadow: inset 0 0 0 3px var(--tb-sun); }
+
+/* The stage the food sits on: a sunburst panel. */
+.tb-stage {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--tb-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 62%, color-mix(in srgb, #fff 28%, transparent) 0, transparent 46%),
+    repeating-conic-gradient(from 0deg at 50% 62%, var(--tb-stage-a) 0deg 12deg, var(--tb-stage-b) 12deg 24deg);
+}
+
+/* The board: one tile per protein x casing x flavor combination. */
+.tb-row { display: grid; grid-template-columns: var(--tb-lab, 3.4rem) repeat(5, minmax(0, 1fr)); gap: 5px; align-items: center; }
+.tb-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.tb-tile { height: 15px; border-radius: 3px; background: var(--tb-tile); }
+.tb-tile[data-s="off"] { background: repeating-linear-gradient(135deg, var(--tb-tile) 0 2px, transparent 2px 4px); opacity: 0.6; }
+.tb-tile[data-s="on"] { animation: tb-tile-pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@media (min-width: 640px) {
+  .tb-row { --tb-lab: 4.6rem; gap: 8px; }
+  .tb-group { gap: 3px; }
+  .tb-tile { height: 22px; border-radius: 5px; }
+}
+@keyframes tb-tile-pop {
+  0% { transform: scale(0.2); filter: brightness(2.2); }
+  60% { transform: scale(1.35); filter: brightness(1.5); }
+  100% { transform: scale(1); filter: none; }
+}
+
+.tb-bar { height: 16px; border: 2px solid var(--tb-line); border-radius: 999px; background: var(--tb-card); overflow: hidden; }
+.tb-bar > i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--tb-hot) 0 10px, var(--tb-sun) 10px 20px);
+  background-size: 28.3px 100%;
+  animation: tb-bar-slide 600ms linear infinite;
+}
+@keyframes tb-bar-slide { to { background-position: 28.3px 0; } }
+
+/* The order ticket: receipt paper in both themes, with a torn bottom edge. */
+.tb-ticket {
+  background: var(--tb-paper);
+  color: var(--tb-paper-ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  padding: 0.9rem 1rem 1.3rem;
+  border-radius: 6px 6px 0 0;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.14));
+  --z: 8px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--z) 100%;
+}
+.tb-ticket hr { border: 0; border-top: 2px dashed color-mix(in srgb, var(--tb-paper-ink) 35%, transparent); margin: 0.5rem 0; }
+.tb-ticket-row { display: flex; align-items: baseline; gap: 0.5rem; }
+.tb-ticket-row > span:first-child { flex: 1; min-width: 0; }
+
+.tb-price {
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid #1c1a17;
+  border-radius: 999px;
+  background: var(--tb-sun);
+  color: #1c1a17;
+  font-family: var(--font-display);
+  font-weight: 800;
+  transform: rotate(-6deg);
+  box-shadow: 3px 3px 0 #1c1a17;
+}
+
+.tb-alt { text-align: left; transition: transform 140ms, box-shadow 140ms; }
+.tb-alt:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--tb-line); }
+
+.tb-rise { animation: tb-rise 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes tb-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* The build animation. Without .tb-anim the drawing is simply finished. */
+.tb-anim { transform-box: fill-box; transform-origin: 50% 60%; }
+.tb-pop.tb-anim { animation: tb-pop 520ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.tb-drop.tb-anim { animation: tb-drop 460ms cubic-bezier(0.3, 1.25, 0.5, 1) both; }
+.tb-draw.tb-anim { stroke-dasharray: 1; animation: tb-draw 620ms ease-out both; }
+.tb-foldout.tb-anim { animation: tb-foldout 420ms ease-in both; }
+.tb-foldin.tb-anim { animation: tb-foldin 560ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes tb-pop { from { opacity: 0; transform: scale(0.55) translateY(30px); } }
+@keyframes tb-drop {
+  0% { opacity: 0; transform: translateY(-90px) rotate(-25deg); }
+  30% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes tb-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tb-foldout { to { opacity: 0; transform: scale(0.5, 0.75) rotate(-6deg); } }
+@keyframes tb-foldin { from { opacity: 0; transform: scale(0.6) rotate(8deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-pop.tb-anim, .tb-drop.tb-anim, .tb-draw.tb-anim, .tb-foldin.tb-anim, .tb-rise, .tb-tile[data-s="on"], .tb-bar > i { animation: none; }
+  .tb-draw.tb-anim { stroke-dasharray: none; }
+  .tb-foldout.tb-anim { animation: none; display: none; }
+  .tb-btn, .tb-chip, .tb-alt { transition: none; }
+}
