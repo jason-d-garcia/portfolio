@@ -22,13 +22,13 @@ export function editsFrom(base: string[], target: string[]): Mod[] {
   const adds = new Set(target.filter((n) => !isVessel(n) && !base.includes(n)));
   const removes = new Set(base.filter((n) => !isVessel(n) && !target.includes(n)));
   const mods: Mod[] = [];
-  // Inside a group, pairing the dearest add with the dearest remove gives the lowest total, since a swap costs
-  // max(0, add - removed) and the saving per pair is min(add, removed).
+  // A swap is charged the full add price of the new ingredient (no published sub prices exist, so this is the
+  // safe upper bound: never cheaper than what a store would ring up). Pairing only changes how the ticket reads.
   for (const group of SWAP_GROUPS) {
     const a = group.filter((n) => adds.has(n)).sort((x, y) => addPrice(y) - addPrice(x));
     const r = group.filter((n) => removes.has(n)).sort((x, y) => addPrice(y) - addPrice(x));
     for (let i = 0; i < Math.min(a.length, r.length); i++) {
-      mods.push({ kind: "swap", ing: a[i], from: r[i], cost: Math.max(0, cents(addPrice(a[i])) - cents(addPrice(r[i]))) / 100 });
+      mods.push({ kind: "swap", ing: a[i], from: r[i], cost: cents(addPrice(a[i])) / 100 });
       adds.delete(a[i]);
       removes.delete(r[i]);
     }

@@ -18,8 +18,8 @@
  * WHAT IS ESTIMATED, NOT SOURCED (marked `est` below):
  *   - Add prices for seasoned beef, lettuce, cheddar, queso, crispy chicken and Fritos. Those pages don't sell them
  *     as add-ons, so each takes the price of the closest listed add-on.
- *   - Swaps. I found no published swap prices. The model charges the difference between the two add-on prices,
- *     and never less than zero (see SWAP_GROUPS). Taco Bell's real swap upcharges may differ.
+ *   - Swaps. I found no published swap prices, so a swap is charged the full add price of the new ingredient
+ *     (see SWAP_GROUPS). That's an upper bound; your store may charge less.
  */
 export type Category = "vessel" | "protein" | "cheese" | "cheese_sauce" | "sauce" | "top";
 
@@ -81,8 +81,8 @@ export const INGREDIENTS: Record<string, Ingredient> = {
 export const NAMES = Object.keys(INGREDIENTS);
 
 /**
- * Ingredients the counter will swap one-for-one. A swap costs the difference between the two add prices, never
- * less than zero: beef to steak is 1.70 - 1.00 = +$0.70, and beef to beans is free.
+ * Ingredients the counter will swap one-for-one. A swap costs the full add price of the new ingredient
+ * (beef to steak is +$1.70), an upper bound since no sub prices are published.
  */
 export const SWAP_GROUPS: string[][] = [
   ["seasoned beef", "grilled chicken", "steak", "crispy chicken strip", "refried beans", "black beans", "potato bites"],

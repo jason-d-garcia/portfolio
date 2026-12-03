@@ -5,7 +5,7 @@ import { FoodArt } from "./FoodArt";
 
 /** The cheapest order as a receipt: the base item, each change with its price, and the total. */
 export function Ticket({ order }: { order: Order }) {
-  const guess = order.mods.some((m) => m.cost > 0 && (INGREDIENTS[m.ing].est || (m.from && INGREDIENTS[m.from].est)));
+  const guess = order.mods.some((m) => m.cost > 0 && INGREDIENTS[m.ing].est);
   return (
     <div className="tb-ticket" aria-label={orderLine(order)}>
       <p className="text-center text-[0.68rem] font-medium uppercase tracking-[0.18em] opacity-70">Cheapest way to order it</p>
@@ -15,7 +15,7 @@ export function Ticket({ order }: { order: Order }) {
         <span>{money(order.basePrice)}</span>
       </div>
       {order.mods.map((m) => {
-        const est = m.cost > 0 && (INGREDIENTS[m.ing].est || (m.from && INGREDIENTS[m.from].est));
+        const est = m.cost > 0 && INGREDIENTS[m.ing].est;
         return (
           <div key={m.ing} className="tb-ticket-row pl-3">
             <span>{m.kind === "remove" ? "–" : "+"} {modText(m)}</span>
@@ -28,7 +28,7 @@ export function Ticket({ order }: { order: Order }) {
         <span>TOTAL</span>
         <span>{money(order.total)}</span>
       </div>
-      <p className="mt-1 text-[0.68rem] opacity-70">Before tax.{guess ? " * my estimate, not a listed price." : ""}</p>
+      <p className="mt-1 text-[0.68rem] opacity-70">Before tax. Prices vary by store; swaps are charged at the full add-on price.{guess ? " * my estimate, not a listed price." : ""}</p>
     </div>
   );
 }
