@@ -26,6 +26,18 @@ export const explorations: Exploration[] = [
     link: { href: "/projects/vgc-team-generation", label: "Project page" },
   },
   {
+    id: "taco-bell",
+    title: "Evolving Taco Bell menu items",
+    question: "Can a search invent menu items that are new and still sound like something you could order?",
+    stage: "Class project · live demo",
+    fields: ["Computational creativity", "Evolutionary search"],
+    body: [
+      "A class project built on Wiggins' Creative Systems Framework. The rules say what counts as a menu item, MAP-Elites moves through the space one ingredient at a time, and each item is judged on hand-written menu rules, on how often its ingredient pairs appear together on real items, and on how unlike the real menu it is.",
+      "The demo runs the search in your browser from any real item you pick. The scores come from rules I wrote and 22 reference items. Nobody has cooked or tasted the results.",
+    ],
+    link: { href: "/taco-bell", label: "Run the menu evolver" },
+  },
+  {
     id: "learner-identity",
     title: "Learner identity in tutoring",
     question: "Can a tutor notice how a student sees themself as a learner, and should it respond?",
