@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 const tools = [
   { href: "/vgc", label: "VGC team builder" },
   { href: "/creator-studio", label: "Creator studio: draft comparison" },
+  { href: "/taco-bell", label: "Taco Bell menu evolver" },
 ];
 
 export default function ProjectsPage() {
