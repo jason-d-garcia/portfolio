@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node CommonJS build script, not app code */
 // Builds public/vgc/ga-archive.json: the teams the project's genetic search kept, in the builder's set format.
 // Input is the archive.json each MAP-Elites run writes (results/evo/qd_runN/archive.json in the cc_pokemon_team repo).
-// Only Reg M-B runs scored against the same Worlds gauntlet belong together, so their win rates compare.
-// Run: node scripts/vgc/build-ga-archive.js public/vgc/ga-archive.json 4=qd_run4/archive.json 5=qd_run5b/archive.json ...
+// Only runs of the builder's format scored against the same gauntlet belong together, so their win rates compare.
+// Run: node scripts/vgc/build-ga-archive.js public/vgc/ga-archive.json 10=qd_run10/archive.json
 const fs = require("fs");
 const path = require("path");
 

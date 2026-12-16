@@ -76,7 +76,7 @@ export function TeamBuilder() {
         {error} Reload the page to try again.
       </p>
     );
-  if (!pool) return <p className="animate-pulse rounded-md bg-surface p-8 font-sans text-muted">Loading the Reg M-B Pokémon…</p>;
+  if (!pool) return <p className="animate-pulse rounded-md bg-surface p-8 font-sans text-muted">Loading the Reg M-D Pokémon…</p>;
 
   const setTeam = (next: Team | ((t: Team) => Team), say?: string, editSlot: number | null = null) => {
     const t = typeof next === "function" ? next(team) : next;

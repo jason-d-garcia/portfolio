@@ -2,7 +2,7 @@
 // (MAP-Elites over the Rust battle engine) kept in its archive; a live search service can plug in through
 // remoteSuggester, which already speaks the HTTP contract it would need.
 import type { PoolIndex } from "./pool";
-import { battleForm, bst, defensiveMultiplier, megaOf } from "./pool";
+import { battleForm, bst, defensiveMultiplier } from "./pool";
 import { autoSet } from "./sets";
 import type { PokemonSet, Species, Stats, Team } from "./types";
 import { STAT_IDS } from "./types";
@@ -122,7 +122,7 @@ type ArchiveTeam = {
   id: string;
   run: number;
   gen: number;
-  // Share of simulated games won against the gauntlet of Worlds 2026 teams, weighted by how common each is.
+  // Share of simulated games won against the gauntlet of tournament teams, weighted by how common each is.
   win: number;
   // The MAP-Elites niche the team holds: its weather, how close it sits to the human metagame, and how new it is.
   weather: string;
@@ -172,7 +172,7 @@ export const archiveSuggester: TeamSuggester = {
   id: "ga",
   label: "Genetic search archive",
   about:
-    "Locked slots are kept. These teams were evolved by this project's genetic search (MAP-Elites) and scored by simulated battles against top Worlds 2026 teams. The win rate belongs to the archived six; it is only an estimate once you change a member.",
+    "Locked slots are kept. These teams were evolved by this project's genetic search (MAP-Elites) and scored by simulated battles against teams from the Regulation M-D Kickoff Cup. The win rate belongs to the archived six; it is only an estimate once you change a member.",
   async suggest({ team, seed = Date.now(), count = 3 }, pool, signal) {
     const archive = await loadGaArchive(signal);
     const rand = mulberry32(seed);
@@ -214,17 +214,12 @@ export const archiveSuggester: TeamSuggester = {
     return picked.map(({ t, shared }) => {
       const members = t.sets.map(expand);
       const rationale = [
-        `Won ${(t.win * 100).toFixed(1)}% of its simulated games against top Worlds 2026 teams.`,
-        `Niche: ${WEATHER[t.weather] ?? t.weather}, ${archive.levels[t.level] ?? `novelty level ${t.level}`}. Found in run ${t.run}, generation ${t.gen}.`,
+        `Won ${(t.win * 100).toFixed(1)}% of its simulated games against Kickoff Cup teams.`,
+        `Niche: ${WEATHER[t.weather] ?? t.weather}, ${archive.levels[t.level] ?? `novelty level ${t.level}`}. Found in generation ${t.gen} of the search.`,
       ];
-      // Members that fill the open slots: everyone but the locked species, dropping extras when the
-      // archived team lacks some locked Pokémon (a second Mega goes first if a Mega is locked).
-      let rest = members.filter((m) => !lockedNums.has(numOf(m.species)));
-      if (rest.length > open) {
-        const isMega = (m: PokemonSet) => !!megaOf(pool.byId.get(m.species)!, m.item);
-        const megaLocked = locked.some(isMega);
-        rest = [...rest.filter((m) => !(megaLocked && isMega(m))), ...rest.filter((m) => megaLocked && isMega(m))].slice(0, open);
-      }
+      // Members that fill the open slots: everyone but the locked species. When the archived team lacks
+      // some locked Pokémon, its last members make room for them.
+      const rest = members.filter((m) => !lockedNums.has(numOf(m.species))).slice(0, open);
       const rebuilt = locked.filter((l) => !members.some((m) => sameSet(m, l)));
       const nameOf = (s: PokemonSet) => pool.byId.get(s.species)?.name ?? s.species;
       if (shared < locked.length)
