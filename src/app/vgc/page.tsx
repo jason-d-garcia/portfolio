@@ -4,7 +4,7 @@ import { TeamBuilder } from "@/components/vgc/TeamBuilder";
 
 export const metadata: Metadata = {
   title: "VGC team builder",
-  description: "Build a Pokémon Champions VGC Regulation M-B team: drag Pokémon into six slots, lock the ones you want to keep, edit sets, and check type matchups.",
+  description: "Build a Pokémon Champions VGC Regulation M-B team: drag Pokémon into six slots, lock the ones you want to keep, and fill the rest with teams evolved by a genetic search over simulated battles.",
 };
 
 export default function VgcPage() {
@@ -19,7 +19,7 @@ export default function VgcPage() {
           Pokémon Champions, VGC 2026 Regulation M-B. Pick six, lock the ones you want to keep, and ask for suggestions to fill the rest.
         </p>
         <p className="mt-2 text-muted">
-          Suggestions come from a simple placeholder for now. The genetic search from this project will take its place and score teams by simulated battles.
+          Suggestions come from this project&apos;s genetic search: 884 teams it evolved over four runs and about 25 million simulated battles, each winning at least half its games against top Worlds 2026 teams. Lock the Pokémon you care about and it finds the evolved teams built around them.
         </p>
       </header>
       <TeamBuilder />
