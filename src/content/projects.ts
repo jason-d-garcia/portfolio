@@ -328,7 +328,7 @@ const allProjects: Project[] = [
     exists: [
       "A Rust battle engine that ports Pokémon Showdown's rules for the full Regulation M-B pool. I directed AI coding agents to build it and validated it against Showdown: 99.5-100% of simulated outcomes match, at 30-45x Showdown's speed, so each candidate team can be played against meta teams many times.",
       "A pilot evaluation on VGC-Bench that scores a team by its win rate against Regulation M-B meta teams, weighted by how often each meta team is used.",
-      "A team builder on this site that checks a team's legality and suggests fills for unlocked slots.",
+      "A team builder on this site that checks a team's legality and fills unlocked slots from the genetic search's archive: 515 evolved Regulation M-D teams, each with its simulated win rate.",
     ],
     approach: [
       {
@@ -365,7 +365,6 @@ const allProjects: Project[] = [
       "The engine was built by AI coding agents under my direction; the validation against Showdown is what I stand behind, not every line of the port.",
     ],
     next: [
-      "Connect the genetic search to the team builder, so it fills the slots a player leaves unlocked.",
       "Run MAP-Elites over full teams on the Rust engine and report quality and diversity (target: early Dec 2026).",
       "Write up the method and results as a paper.",
     ],

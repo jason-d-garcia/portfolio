@@ -92,7 +92,7 @@ export function autoSet(pool: PoolIndex, species: Species, takenItems: Set<strin
 
 export type Problem = { slot: number | null; text: string };
 
-// Mirrors the Reg M-B checks a player is most likely to trip over. Showdown's validator remains the authority.
+// Mirrors the Reg M-D checks a player is most likely to trip over. Showdown's validator remains the authority.
 export function validateTeam(pool: PoolIndex, team: Team): Problem[] {
   const out: Problem[] = [];
   const seenNum = new Map<number, number>();

@@ -48,7 +48,7 @@ export function importTeam(pool: PoolIndex, text: string): { sets: PokemonSet[];
         }
       }
     if (!species) {
-      warnings.push(`Skipped "${speciesName}": not legal in Reg M-B.`);
+      warnings.push(`Skipped "${speciesName}": not legal in Reg M-D.`);
       continue;
     }
     const set: PokemonSet = {

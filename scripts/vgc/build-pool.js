@@ -1,9 +1,13 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node CommonJS build script, not app code */
-// Builds the Reg M-B legal pool JSON for the team builder from Showdown's champions mod.
-// Run: npm i --no-save pokemon-showdown@0.11.11 && node scripts/vgc/build-pool.js public/vgc/pool.json
+// Builds the legal pool JSON for the team builder from Showdown's champions mod and the format's validator.
+// Reg M-D is not in an npm release yet, so point PS_DIR at a built checkout of smogon/pokemon-showdown
+// (the committed pool.json came from commit 992df22, Dec 3 2026):
+//   PS_DIR=../pokemon-showdown node scripts/vgc/build-pool.js public/vgc/pool.json
+// Without PS_DIR it uses the installed pokemon-showdown package; VGC_FORMAT picks another format id.
 const fs = require('fs');
-const {TeamValidator} = require('pokemon-showdown');
-const v = TeamValidator.get('gen9championsvgc2026regmb'); const dex = v.dex;
+const path = require('path');
+const {TeamValidator} = process.env.PS_DIR ? require(path.resolve(process.env.PS_DIR, 'dist/sim')) : require('pokemon-showdown');
+const v = TeamValidator.get(process.env.VGC_FORMAT || 'gen9championsvgc2026regmd'); const dex = v.dex;
 const out = {format: v.format.name, species: [], moves: {}, abilities: {}, items: {}, natures: {}};
 const usedMoves = new Set(), usedAbilities = new Set();
 const speciesBan = /banned|not available|nonexistent|unreleased|does not exist|only obtainable|isn't/i;

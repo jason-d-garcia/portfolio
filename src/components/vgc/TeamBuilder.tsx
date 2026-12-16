@@ -30,6 +30,7 @@ export function TeamBuilder() {
   const [status, setStatus] = useState("");
   const [dialog, setDialog] = useState<"paste" | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
+  const [suggestedBy, setSuggestedBy] = useState("");
   const [busy, setBusy] = useState(false);
   const [suggesterId, setSuggesterId] = useState(suggesters[0].id);
   const restored = useRef(false);
@@ -75,7 +76,7 @@ export function TeamBuilder() {
         {error} Reload the page to try again.
       </p>
     );
-  if (!pool) return <p className="animate-pulse rounded-md bg-surface p-8 font-sans text-muted">Loading the Reg M-B Pokémon…</p>;
+  if (!pool) return <p className="animate-pulse rounded-md bg-surface p-8 font-sans text-muted">Loading the Reg M-D Pokémon…</p>;
 
   const setTeam = (next: Team | ((t: Team) => Team), say?: string, editSlot: number | null = null) => {
     const t = typeof next === "function" ? next(team) : next;
@@ -135,7 +136,8 @@ export function TeamBuilder() {
     try {
       const res = await s.suggest({ team, format: pool.format, count: 3, seed: Date.now() }, pool);
       setSuggestions(res);
-      setStatus(`${res.length} suggestions ready.`);
+      setSuggestedBy(s.about);
+      setStatus(res.length ? `${res.length} suggestion${res.length > 1 ? "s" : ""} ready.` : "No suggestions found.");
     } catch (e) {
       setStatus((e as Error).message);
     } finally {
@@ -229,7 +231,7 @@ export function TeamBuilder() {
               </button>
             </div>
             <p className="mb-3 font-sans text-xs text-muted">
-              Locked slots are kept. These come from a quick heuristic that patches shared weaknesses; the genetic search will replace it and score teams by simulated battles.
+              {suggestedBy}
             </p>
             <ol className="grid gap-3 md:grid-cols-3">
               {suggestions.map((s, k) => (
@@ -247,6 +249,7 @@ export function TeamBuilder() {
                       );
                     })}
                   </div>
+                  {s.scoreLabel && <p className="font-sans text-sm font-medium">{s.scoreLabel}</p>}
                   <ul className="flex-1 font-sans text-xs text-muted">
                     {s.rationale.map((r, i) => (
                       <li key={i}>{r}</li>
