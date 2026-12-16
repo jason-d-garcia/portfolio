@@ -27,15 +27,15 @@ export const explorations: Exploration[] = [
   },
   {
     id: "taco-bell",
-    title: "Evolving Taco Bell menu items",
-    question: "Can a search invent menu items that are new and still sound like something you could order?",
+    title: "A Taco Bell order nobody has made yet",
+    question: "Can a search invent a menu item you'd want, and then tell you how to order it for the least money?",
     stage: "Class project · live demo",
     fields: ["Computational creativity", "Evolutionary search"],
     body: [
-      "A class project built on Wiggins' Creative Systems Framework. The rules say what counts as a menu item, MAP-Elites moves through the space one ingredient at a time, and each item is judged on hand-written menu rules, on how often its ingredient pairs appear together on real items, and on how unlike the real menu it is.",
-      "The demo runs the search in your browser from any real item you pick. The scores come from rules I wrote and 22 reference items. Nobody has cooked or tasted the results.",
+      "Tell it what you love, what you can't stand and how you eat. It invents a new item that fits, draws it being built, and works out the cheapest way to order it off the real menu: which item to start from, what to add, swap and leave off, and what it costs.",
+      "Underneath it is a search I built for a class. It fills a board with the best item it can find for every mix of protein, casing and flavor. Nobody has cooked or tasted the results, and the prices are approximate.",
     ],
-    link: { href: "/taco-bell", label: "Run the menu evolver" },
+    link: { href: "/taco-bell", label: "Build an order" },
   },
   {
     id: "learner-identity",
